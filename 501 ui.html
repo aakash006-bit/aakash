@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Player UI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: #add8e6;
+      flex-direction: column;
+      color: #000;
+    }
+    .player-container {
+      background-color: #fff;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 300px;
+      padding: 20px;
+      text-align: center;
+    }
+    .cover-art img {
+      width: 150px;
+      height: 150px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+    .song-title { font-size: 18px; font-weight: bold; margin-top: 10px; }
+    .artist-name { font-size: 14px; }
+    .controls { display: flex; justify-content: space-around; margin-top: 20px; }
+    .control-btn { background: none; border: none; font-size: 22px; cursor: pointer; }
+    .progress-bar { width: 100%; height: 5px; background-color: #444; border-radius: 5px; margin-top: 15px; }
+    .volume-control { display: flex; justify-content: space-between; margin-top: 15px; align-items: center; }
+    .volume-btn { background: none; border: none; font-size: 20px; cursor: pointer; }
+    .volume-bar { width: 60%; height: 5px; background-color: #444; border-radius: 5px; }
+    .name-section { margin-top: 20px; font-size: 14px; text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="player-container">
+    <div class="cover-art">
+      <img id="cover" src="" alt="Cover Art">
+    </div>
+
+    <p class="song-title" id="song-title">Song Title</p>
+    <p class="artist-name" id="artist-name">Artist</p>
+
+    <div class="controls">
+      <button class="control-btn" id="prev">⏮</button>
+      <button class="control-btn" id="play">▶</button>
+      <button class="control-btn" id="next">⏭</button>
+    </div>
+
+    <input type="range" class="progress-bar" id="progress" value="0">
+
+    <div class="volume-control">
+      <button class="volume-btn" id="mute-btn">🔊</button>
+      <input type="range" class="volume-bar" id="volume-bar" value="100">
+    </div>
+  </div>
+
+  <div class="name-section">
+    <p><strong>AAKASH V</strong></p>
+    <p>Roll No: <strong>7376252AD501</strong></p>
+    <p>Email: aakashv.ad24@bitsathy.ac.in</p>
+  </div>
+
+  <script>
+    const songs = [
+      {
+        title: "RAP GOD",
+        artist: "Eminem",
+        cover: "https://gradozerobeats.com/wp-content/uploads/2023/03/eminem-rap-god.jpg.webp",
+        src: "songs/rapgod.mp3"
+      },
+      {
+        title: "Heat Waves",
+        artist: "Iann Dior / Glass Animals",
+        cover: "https://tse2.mm.bing.net/th/id/OIP.9JEiNcnDg6QmYmKcBzkslQHaFj?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3",
+        src: "songs/heatwaves.mp3"
+      },
+      {
+        title: "Bye Bye Bye",
+        artist: "*NSYNC",
+        cover: "https://images.genius.com/7594f9e5a825a85fb7b0bd098c6eeced.1000x1000x1.png",
+        src: "songs/byebye.mp3"
+      },
+      {
+        title: "Judas",
+        artist: "Lady Gaga",
+        cover: "https://m.media-amazon.com/images/M/MV5BYmQ5NWZlYjItYTI4MC00ZWI2LWFmNzYtZDgzNWRkZTBhZjMzXkEyXkFqcGc@._V1_FMjpg_UX1000_.jpg",
+        src: "songs/judas.mp3"
+      }
+    ];
+
+    let currentSong = 0;
+    const cover = document.getElementById("cover");
+    const songTitle = document.getElementById("song-title");
+    const artistName = document.getElementById("artist-name");
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+
+    const audio = new Audio();
+    const progress = document.getElementById("progress");
+    const muteBtn = document.getElementById("mute-btn");
+    const volumeBar = document.getElementById("volume-bar");
+    let isMuted = false;
+
+    function loadSong(index) {
+      const song = songs[index];
+      audio.src = song.src;
+      songTitle.textContent = song.title;
+      artistName.textContent = song.artist;
+      cover.src = song.cover;
+      audio.volume = volumeBar.value / 100;
+      progress.value = 0;
+    }
+
+    function playPause() {
+      if(audio.paused) {
+        audio.play();
+        playBtn.textContent = "⏸";
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+      }
+    }
+
+    function nextSong() {
+      currentSong = (currentSong + 1) % songs.length;
+      loadSong(currentSong);
+      audio.play();
+      playBtn.textContent = "⏸";
+    }
+
+    function prevSong() {
+      currentSong = (currentSong - 1 + songs.length) % songs.length;
+      loadSong(currentSong);
+      audio.play();
+      playBtn.textContent = "⏸";
+    }
+
+    playBtn.onclick = playPause;
+    nextBtn.onclick = nextSong;
+    prevBtn.onclick = prevSong;
+
+    audio.ontimeupdate = () => {
+      progress.value = (audio.currentTime / audio.duration) * 100 || 0;
+    };
+
+    progress.oninput = () => {
+      audio.currentTime = (progress.value / 100) * audio.duration;
+    };
+
+    volumeBar.oninput = () => {
+      audio.volume = volumeBar.value / 100;
+      isMuted = audio.volume === 0;
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    };
+
+    muteBtn.onclick = () => {
+      isMuted = !isMuted;
+      audio.muted = isMuted;
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+    };
+
+    // Load first song initially
+    loadSong(currentSong);
+  </script>
+
+</body>
+</html>
